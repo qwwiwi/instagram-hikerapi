@@ -402,21 +402,25 @@ GET /v2/hashtag/by/name?name=nature
 
 Top posts by hashtag.
 
-**Params:** `hashtag_id` (required), `page_id` (optional)
+**Params:** `name` (required), `page_id` (optional)
 
 ```
-GET /v2/hashtag/medias/top?hashtag_id=17843752660049858
+GET /v2/hashtag/medias/top?name=nature
 ```
+
+**Response:** Array of media objects sorted by popularity. Supports pagination via `page_id`.
 
 ### GET /v2/hashtag/medias/recent
 
 Recent posts by hashtag.
 
-**Params:** `hashtag_id` (required), `page_id` (optional)
+**Params:** `name` (required), `page_id` (optional)
 
 ```
-GET /v2/hashtag/medias/recent?hashtag_id=17843752660049858
+GET /v2/hashtag/medias/recent?name=nature
 ```
+
+**Response:** Array of media objects sorted by recency. Includes `next_max_id` for pagination.
 
 ## System Endpoints
 

@@ -27,6 +27,7 @@ Scan Options:
   --days <N>              Reels from last N days (default: 3)
   --min-views <N>         Minimum views filter (default: 0)
   --username <name>       Scan only this account
+  --limit <N>             Max reels per account (default: 20)
   --delay <sec>           Delay between API calls (default: 0.2)
   --csv                   Output in CSV format
   --help                  Show this help
@@ -210,8 +211,9 @@ cmd_scan() {
     local days="$1"
     local min_views="$2"
     local filter_username="$3"
-    local delay="$4"
-    local csv_mode="$5"
+    local limit="$4"
+    local delay="$5"
+    local csv_mode="$6"
 
     ensure_watchlist
 
@@ -258,6 +260,7 @@ cmd_scan() {
         # fetch reels
         local page_id=""
         local page=0
+        local user_reels_count=0
 
         while true; do
             local url_params="user_id=${user_id}"
@@ -302,6 +305,12 @@ cmd_scan() {
             filtered_count=$(echo "$batch" | jq 'length')
 
             all_reels=$(echo "$all_reels $batch" | jq -s 'add')
+            user_reels_count=$((user_reels_count + filtered_count))
+
+            # stop if we have enough reels for this user
+            if [[ "$user_reels_count" -ge "$limit" ]]; then
+                break
+            fi
 
             # if oldest reel in batch is before cutoff, stop paginating
             local oldest
@@ -416,19 +425,20 @@ main() {
             cmd_remove "$1"
             ;;
         scan)
-            local days="$DEFAULT_DAYS" min_views=0 filter_username="" delay="$DEFAULT_DELAY" csv_mode="false"
+            local days="$DEFAULT_DAYS" min_views=0 filter_username="" limit=20 delay="$DEFAULT_DELAY" csv_mode="false"
             while [[ $# -gt 0 ]]; do
                 case "$1" in
                     --days|-d)       days="$2"; shift ;;
                     --min-views)     min_views="$2"; shift ;;
                     --username|-u)   filter_username="$2"; shift ;;
+                    --limit|-l)      limit="$2"; shift ;;
                     --delay)         delay="$2"; shift ;;
                     --csv)           csv_mode="true" ;;
                     *) die "Unknown scan option: $1" ;;
                 esac
                 shift
             done
-            cmd_scan "$days" "$min_views" "$filter_username" "$delay" "$csv_mode"
+            cmd_scan "$days" "$min_views" "$filter_username" "$limit" "$delay" "$csv_mode"
             ;;
     esac
 }
